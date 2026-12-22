@@ -1,6 +1,35 @@
 # Project 7: E-commerce Conversion and Visit Duration
 
-> Work in progress: setup, usage examples and decisions log are added in Phase 2.
+> Work in progress: usage examples and decisions log are added in Phase 2.
+
+**Teammates: start with [docs/TEAM_GUIDE.md](docs/TEAM_GUIDE.md)** (Colab setup, branches, how to commit).
+
+## Setup
+
+### Google Colab (recommended for the team)
+1. Accept the collaborator invitation and create your branch on GitHub (guide, section 1).
+2. Open your notebook from GitHub in Colab: **File > Open notebook > GitHub tab**, `ycnpy6/Ecommerce-conversion`, your branch.
+3. Run the first cell (the setup cell). On Colab it clones this repository, installs `requirements.txt`
+   and moves into the project folder. Set `BRANCH` in that cell to your branch name.
+4. If it prints `Click Runtime > Restart session`, do it and run the setup cell again (normal on a new session).
+5. Save your notebook with **File > Save a copy in GitHub**, on your branch, never on `main`.
+
+The full setup cell and step-by-step instructions are in the [team guide](docs/TEAM_GUIDE.md).
+
+### Local machine
+Requires Python 3.12+ (tested with Python 3.14.7 on Windows 11).
+```bash
+git clone https://github.com/ycnpy6/Ecommerce-conversion.git
+cd Ecommerce-conversion
+python -m venv .venv
+.venv\Scripts\activate            # Mac/Linux: source .venv/bin/activate
+pip install -r requirements-local.txt
+jupyter notebook
+```
+`requirements.txt` holds the libraries (installed on Colab too); `requirements-local.txt` adds Jupyter,
+which must not be installed on Colab because Colab has its own.
+
+All paths are relative to the project root (`src/config.py`), so the code runs unchanged on Windows, Mac and Colab.
 
 ## Data
 
