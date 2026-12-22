@@ -259,6 +259,7 @@ If GitHub reports a conflict, do not try to solve it alone: tell Yacine.
 | Problem | Cause and fix |
 |---|---|
 | `Updated ['numpy', ...]. Click Runtime > Restart session` | Normal on the first run of a session. Restart the session, run the setup cell again. |
+| `UserWarning: Pandas requires version '1.5.0' or newer of 'bottleneck'` | Harmless. Colab ships an old optional speed-up library; pandas simply does not use it. Results are identical. Ignore it. |
 | `Python 3.x is too old` | The Colab runtime has an old Python. **Runtime > Change runtime type**, choose the latest runtime version; or tell Yacine. |
 | `fatal: Remote branch manel not found` | Your branch does not exist yet (section 1.2), or there is a typo in `BRANCH`. |
 | `ModuleNotFoundError: No module named 'src'` | The setup cell was not run in this session. Run it first. |
