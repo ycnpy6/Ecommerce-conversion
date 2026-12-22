@@ -70,6 +70,7 @@ docs/TEAM_GUIDE.md                   Colab and GitHub guide
 results/figures/                     9 EDA figures (PNG, 200 dpi), made by notebook 01
 results/data_dictionary.md           meaning, type, role and range of every column
 results/validation_notes.md          split, CV, exclusions, duplicates, limits, open questions
+results/integration_report.md        Phase 4: status of each teammate's delivery and what to fix
 ```
 
 ## The common contract (all three tasks)
@@ -209,7 +210,7 @@ and `transform(X)`, and inherits from `BaseEstimator` and `TransformerMixin`.
 | 2026-12-22 | No imputer | 0 missing values in the data. |
 | 2026-12-22 | `OneHotEncoder(handle_unknown="ignore")`, integer codes treated as categories | `TrafficType` 12 appears only in the test set; codes are labels, not quantities. |
 | 2026-12-22 | **V1**: the `features` step does nothing | `src/feature_engineering.py` not delivered yet. |
-| (Phase 4) | **V2**: Rania's `add_features` used by every pipeline | To be filled when integrated. |
+| (Phase 4) | **V2**: Rania's `add_features` used by every pipeline | To be filled when integrated; status in `results/integration_report.md`. |
 | 2026-12-22 | Keep outliers and long durations; no log transform in the shared pipeline | Extremes are plausible visits; a transform is a modelling choice each task owner can test with CV. |
 | open | Keep `Administrative` as a regression feature? | `Administrative = 0` always gives `Administrative_Duration = 0`; the group must confirm. See `results/validation_notes.md`. |
 
