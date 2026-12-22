@@ -1,0 +1,8 @@
+# Versions installed and tested (Python 3.14 locally; wheels exist for Python 3.12 and 3.13, used by Colab).
+# Not installable on Python 3.11 or older (numpy 2.5.5 needs 3.12+).
+pandas==3.1.2
+numpy==2.5.5
+scikit-learn==1.10.0
+matplotlib==3.11.2
+seaborn==0.13.2
+pytest==9.2.0

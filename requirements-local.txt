@@ -1,0 +1,7 @@
+# Local machine only: the libraries plus Jupyter.
+# Colab already has its own Jupyter; installing this one there could break the Colab interface.
+-r requirements.txt
+jupyter==1.1.1
+notebook==7.7.0
+ipykernel==7.4.0
+nbconvert==7.18.0
