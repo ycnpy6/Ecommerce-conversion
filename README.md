@@ -8,7 +8,10 @@
 
 ### Google Colab (recommended for the team)
 1. Accept the collaborator invitation and create your branch on GitHub (guide, section 1).
-2. Open your notebook from GitHub in Colab: **File > Open notebook > GitHub tab**, `ycnpy6/Ecommerce-conversion`, your branch.
+2. First time: open the template
+   [00_colab_setup_check.ipynb in Colab](https://colab.research.google.com/github/ycnpy6/Ecommerce-conversion/blob/main/notebooks/00_colab_setup_check.ipynb),
+   run all, then **Save a copy in GitHub** on your branch as your own notebook (guide, section 1.4).
+   Afterwards: **File > Open notebook > GitHub tab**, `ycnpy6/Ecommerce-conversion`, your branch, your notebook.
 3. Run the first cell (the setup cell). On Colab it clones this repository, installs `requirements.txt`
    and moves into the project folder. Set `BRANCH` in that cell to your branch name.
 4. If it prints `Click Runtime > Restart session`, do it and run the setup cell again (normal on a new session).

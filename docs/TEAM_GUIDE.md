@@ -13,7 +13,7 @@ then use the "Daily routine" section every time you work.
 
 | Person | Files | Branch |
 |---|---|---|
-| Yacine | `data/`, `src/config.py`, `src/preprocessing.py`, `notebooks/01_preprocessing_eda.ipynb`, `tests/`, `results/`, `requirements*.txt`, `README.md`, `docs/` | `main` |
+| Yacine | `data/`, `src/config.py`, `src/preprocessing.py`, `notebooks/00_colab_setup_check.ipynb`, `notebooks/01_preprocessing_eda.ipynb`, `tests/`, `results/`, `requirements*.txt`, `README.md`, `docs/` | `main` |
 | Manel | `notebooks/02_regression.ipynb`, `src/linear_regression_numpy.py` | `manel` |
 | Rania | `notebooks/03_classification.ipynb`, `src/feature_engineering.py` | `rania` |
 | Houssam | `notebooks/04_clustering_pca.ipynb`, `src/pca_utils.py` | `houssam` |
@@ -51,14 +51,25 @@ A branch is your personal copy of the project. Your work stays there until it is
 3. Tick the authorisation box or click the GitHub sign-in link, then approve in the GitHub window.
    This lets Colab read and save notebooks in repositories you have access to.
 
-### 1.4 Create your notebook (first time only)
-1. In Colab: **File > New notebook**.
-2. Rename it at the top left: `02_regression.ipynb`, `03_classification.ipynb` or `04_clustering_pca.ipynb`.
-3. Paste the **setup cell** (section 2) as the very first cell, and change `BRANCH = "main"` to your branch name.
-4. Run it (Shift+Enter). The first run takes about 1 minute.
-5. Save it to GitHub (section 4.1) with the file path `notebooks/<your notebook name>.ipynb` on your branch.
+### 1.4 Check Colab works and create your notebook (first time only)
+Colab's GitHub tab only lists notebooks (`.ipynb` files) that already exist on the chosen branch.
+Your own notebook does not exist yet, so start from the template `notebooks/00_colab_setup_check.ipynb`:
 
-From now on, always open the notebook **from GitHub** (section 3), not from "Recent".
+1. Colab: **File > Open notebook > GitHub tab**, type `ycnpy6/Ecommerce-conversion`, press Enter,
+   keep branch **main**, click `notebooks/00_colab_setup_check.ipynb`.
+   (Direct link: https://colab.research.google.com/github/ycnpy6/Ecommerce-conversion/blob/main/notebooks/00_colab_setup_check.ipynb)
+2. **Runtime > Run all.** If the setup cell asks you to restart, do **Runtime > Restart session**, then **Run all** again.
+3. Check the last cell's output: `raw CSV SHA-256 ok: True`, `raw data shape: (12330, 18)`,
+   `split: {'train': 9764, 'test': 2441}`. If not, stop and send the output to Yacine.
+4. **File > Save a copy in GitHub**: repository `ycnpy6/Ecommerce-conversion`, **your branch**, file path
+   `notebooks/02_regression.ipynb` (or `03_classification.ipynb`, `04_clustering_pca.ipynb`),
+   message `Create my notebook`. Untick "Include a link to Colaboratory". Click **OK**.
+   Colab opens your new notebook in a new tab.
+5. In your new notebook: change `BRANCH = "main"` to your branch name in the setup cell, delete the
+   markdown intro and the check cell, give it your own title, and save again to GitHub (section 4.1).
+
+From now on, always open **your** notebook **from GitHub on your branch** (section 3), not from "Recent".
+Do not save anything into `00_colab_setup_check.ipynb` itself: it belongs to Yacine.
 
 ---
 
@@ -252,6 +263,7 @@ If GitHub reports a conflict, do not try to solve it alone: tell Yacine.
 | `fatal: Remote branch manel not found` | Your branch does not exist yet (section 1.2), or there is a typo in `BRANCH`. |
 | `ModuleNotFoundError: No module named 'src'` | The setup cell was not run in this session. Run it first. |
 | My new `src/` code is not used | Restart the session and run the setup cell (section 4.2, step 5). Check the printed commit. |
+| No notebook shows up in Colab's GitHub tab | Colab lists only `.ipynb` files on the selected branch. Choose branch `main` and open `00_colab_setup_check.ipynb` (section 1.4). Your own notebook appears only after you saved it on your branch. |
 | Your branch is missing from the "Save a copy in GitHub" dialog | You have not accepted the invitation (1.1), or the branch was not created (1.2). Reload the page. |
 | `Permission denied` / `403` when pushing (option B) | Invitation not accepted, token expired, or the token lacks the `public_repo` scope. |
 | `pull --ff-only` printed a warning | You edited files inside the cloned folder. Push them (4.3) or, to discard them, **Runtime > Disconnect and delete runtime** and start again. |
