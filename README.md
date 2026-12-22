@@ -52,6 +52,7 @@ All paths are relative to the project root (`src/config.py`), so the code runs u
 | Tests | `python -m pytest` (on Colab: `!python -m pytest -q` after the setup cell) |
 | A notebook from top to bottom | `jupyter nbconvert --to notebook --execute notebooks/<name>.ipynb --output-dir <folder>` |
 | Check the environment | run `notebooks/00_colab_setup_check.ipynb` |
+| Audit, EDA and pipeline demo | run `notebooks/01_preprocessing_eda.ipynb` (about 1 minute; writes `results/figures/*.png` and `results/data_dictionary.md`) |
 
 ## Project layout
 
@@ -66,7 +67,9 @@ src/pca_utils.py                     (Houssam)
 notebooks/                           00 setup check, 01 EDA, 02-04 one per task
 tests/test_preprocessing.py          contract and pipeline tests
 docs/TEAM_GUIDE.md                   Colab and GitHub guide
-results/                             figures, data dictionary, validation notes
+results/figures/                     9 EDA figures (PNG, 200 dpi), made by notebook 01
+results/data_dictionary.md           meaning, type, role and range of every column
+results/validation_notes.md          split, CV, exclusions, duplicates, limits, open questions
 ```
 
 ## The common contract (all three tasks)
@@ -207,6 +210,7 @@ and `transform(X)`, and inherits from `BaseEstimator` and `TransformerMixin`.
 | 2026-12-22 | `OneHotEncoder(handle_unknown="ignore")`, integer codes treated as categories | `TrafficType` 12 appears only in the test set; codes are labels, not quantities. |
 | 2026-12-22 | **V1**: the `features` step does nothing | `src/feature_engineering.py` not delivered yet. |
 | (Phase 4) | **V2**: Rania's `add_features` used by every pipeline | To be filled when integrated. |
+| 2026-12-22 | Keep outliers and long durations; no log transform in the shared pipeline | Extremes are plausible visits; a transform is a modelling choice each task owner can test with CV. |
 | open | Keep `Administrative` as a regression feature? | `Administrative = 0` always gives `Administrative_Duration = 0`; the group must confirm. See `results/validation_notes.md`. |
 
 ### Reference cross-validation results (train only, V1, 5 folds)
