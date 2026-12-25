@@ -1,0 +1,51 @@
+{
+  "git_commit": "3a05a38",
+  "seed": 42,
+  "target": "Administrative_Duration",
+  "folds": 5,
+  "train_rows": 9764,
+  "test_rows": 2441,
+  "raw_predictors": [
+    "Administrative",
+    "Informational",
+    "Informational_Duration",
+    "ProductRelated",
+    "ProductRelated_Duration",
+    "BounceRates",
+    "ExitRates",
+    "SpecialDay",
+    "Month",
+    "OperatingSystems",
+    "Browser",
+    "Region",
+    "TrafficType",
+    "VisitorType",
+    "Weekend"
+  ],
+  "excluded": [
+    "Administrative_Duration",
+    "PageValues",
+    "Revenue",
+    "row_id"
+  ],
+  "feature_version": "V1",
+  "engineered_features": [],
+  "pca_variance": 0.95,
+  "versions": {
+    "python": "3.13.18",
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "scikit-learn": "1.10.0"
+  },
+  "sha256": {
+    "split": "dbfdbc36bc805647885a97ff1f5dc7e9682f30a2f2c30f69c6e61e6c0cfd0ca3",
+    "raw_data": "b3055ee355f59134d851d32641183cb4a8b45def7124d2f50442a042f358e0d9",
+    "config": "fc91471c99970f27a2c1de4fc117944b03b804a3b711ecd566ad37492e177838",
+    "preprocessing": "c8f8152820631cab5d17230f073e9d93aaa84cc22449832c7439d686f3fcaa24",
+    "numpy_model": "c985ad9d748fc0d0a1f2bb8b034fbb19e8a13a63e1ca2fccddb2de0dbe57ed9c",
+    "feature_engineering": null,
+    "pca_utils": "8d27f252ba478405540a836cf4791b4d6f5cc8d399d3b1236f60e923bde7fc01"
+  },
+  "final_holdout_evaluated": true,
+  "approved_feature_version": "V1"
+}
