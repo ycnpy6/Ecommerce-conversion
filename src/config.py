@@ -7,7 +7,7 @@ DATA_DIR = ROOT / "data"
 RAW_CSV = DATA_DIR / "online_shoppers_intention.csv"
 SPLIT_CSV = DATA_DIR / "split_indices.csv"
 FIGURES_DIR = ROOT / "results" / "figures"
-# Rania's optional file. If it exists, the pipeline uses it (V2); otherwise V1.
+# Optional feature-engineering file. If it exists, the pipeline uses it (V2); otherwise V1.
 FEATURE_FILE = ROOT / "src" / "feature_engineering.py"
 
 # Same seed everywhere so every split, fold and model is reproducible.

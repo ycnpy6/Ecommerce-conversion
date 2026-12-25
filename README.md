@@ -10,13 +10,12 @@ preprocessing pipeline for three tasks:
 | Classification | Rania | `y_clf` = `Revenue` (0/1) | `notebooks/03_classification.ipynb` |
 | Clustering and PCA | Houssam | none (unsupervised) | `notebooks/04_clustering_pca.ipynb` |
 
-**Teammates: start with [docs/TEAM_GUIDE.md](docs/TEAM_GUIDE.md)** (Colab setup, branches, how to commit),
-then read [Usage](#usage-cross-validate-a-model-in-5-minutes) below.
+Start with [Setup](#setup), then [Usage](#usage-cross-validate-a-model-in-5-minutes) to reproduce the pipeline.
 
 ## Final results (delivered version, V1)
 
 All numbers come from the committed notebook outputs. Model choices were made with 5-fold cross-validation on the
-training set; the test set was used once at the end. Full status and known issues: `results/integration_report.md`.
+training set; the test set was used once at the end. Known limitations are listed [below](#known-limitations-of-the-delivered-version).
 
 | Task | Notebook | Selected model | Cross-validation (train) | Test set |
 |---|---|---|---|---|
@@ -27,23 +26,36 @@ training set; the test set was used once at the end. Full status and known issue
 \* Notebook 03 uses **its own split** of the raw data (duplicates kept), not `data/split_indices.csv`, so its test
 rows differ from the other tasks; its outputs were produced with scikit-learn 1.6.1 (with the pinned 1.10.0: test
 F1 0.395). Clustering groups have purchase rates of 0.5%, 28.7% and 15.3% (NMI with `Revenue` 0.033).
-Manel's NumPy regression gives the same predictions as scikit-learn's `LinearRegression` (largest gap 1.4e-12);
+The NumPy regression gives the same predictions as scikit-learn's `LinearRegression` (largest gap 1.4e-12);
 523 of 2,441 test predictions are negative (reported, not clipped).
+
+## Known limitations of the delivered version
+
+| Notebook | Limitation | Effect |
+|---|---|---|
+| 02 regression | `Administrative` kept as a feature, not tested with / without | `Administrative = 0` always gives a duration of 0, so part of R2 is almost mechanical (`validation_notes.md`, 5.1) |
+| 02 regression | linear model without a lower bound | 523 of 2,441 test predictions are negative (reported, not clipped) |
+| 03 classification | own split of the raw CSV (125 duplicates kept, 9,864 / 2,466 rows) instead of `get_data()` | its test rows differ from the other tasks, and 29 of its 2,466 test rows have an identical copy in train |
+| 03 classification | committed outputs made with scikit-learn 1.6.1, not the pinned 1.10.0 | with the pinned versions: CV F1 0.418, test F1 0.395, recall 0.696, precision 0.276; `FutureWarning` messages about `C` in `LogisticRegression` |
+| 03 classification | permutation importance computed on the test set | the test set is used for the score and for the importance |
+| 03 classification | when run from `notebooks/`, writes `notebooks/src/`, `notebooks/sample/` and a ZIP | ignored by `.gitignore`; no effect on the shared pipeline |
+| 04 clustering | markdown in French; uses `scipy` (Ward, dendrogram) and `threadpoolctl`, installed with scikit-learn | no effect on results |
+
+Checked on 2026-12-25 in a fresh clone with a new virtual environment from `requirements-local.txt`
+(Python 3.14.7): `python -m pytest` 16 passed; notebooks 00 to 04 run top to bottom with 0 errors;
+01, 02 and 04 reproduce their committed results.
 
 ## Setup
 
-### Google Colab (recommended for the team)
-1. Accept the collaborator invitation and create your branch on GitHub (guide, section 1).
-2. First time: open the template
-   [00_colab_setup_check.ipynb in Colab](https://colab.research.google.com/github/ycnpy6/Ecommerce-conversion/blob/main/notebooks/00_colab_setup_check.ipynb),
-   run all, then **Save a copy in GitHub** on your branch as your own notebook (guide, section 1.4).
-   Afterwards: **File > Open notebook > GitHub tab**, `ycnpy6/Ecommerce-conversion`, your branch, your notebook.
-3. Run the first cell (the setup cell). On Colab it clones this repository, installs `requirements.txt`
-   and moves into the project folder. Set `BRANCH` in that cell to your branch name.
-4. If it prints `Click Runtime > Restart session`, do it and run the setup cell again (normal on a new session).
-5. Save your notebook with **File > Save a copy in GitHub**, on your branch, never on `main`.
+### Google Colab
+1. Open a notebook in Colab: **File > Open notebook > GitHub tab**, `ycnpy6/Ecommerce-conversion`, branch `main`,
+   then choose a notebook in `notebooks/`. For a first check, use
+   [00_colab_setup_check.ipynb](https://colab.research.google.com/github/ycnpy6/Ecommerce-conversion/blob/main/notebooks/00_colab_setup_check.ipynb).
+2. Run the first cell (the setup cell). On Colab it clones this repository, installs `requirements.txt`
+   and moves into the project folder.
+3. If it prints `Click Runtime > Restart session`, do it and run the setup cell again (normal on a new session).
+4. Run the rest of the notebook (**Runtime > Run all**).
 
-The full setup cell and step-by-step instructions are in the [team guide](docs/TEAM_GUIDE.md).
 Tested on Colab on 2026-12-22 (Python 3.13.18): all checks of `00_colab_setup_check.ipynb` pass.
 
 ### Local machine
@@ -70,7 +82,7 @@ All paths are relative to the project root (`src/config.py`), so the code runs u
 | A notebook from top to bottom | `jupyter nbconvert --to notebook --execute notebooks/<name>.ipynb --output-dir <folder>` |
 | Check the environment | run `notebooks/00_colab_setup_check.ipynb` |
 | Audit, EDA and pipeline demo | run `notebooks/01_preprocessing_eda.ipynb` (about 1 minute; writes `results/figures/*.png` and `results/data_dictionary.md`) |
-| The three tasks | run `notebooks/02_regression.ipynb` (about 1 min), `03_classification.ipynb` (about 10 min) and `04_clustering_pca.ipynb` (about 2 min). On a local machine the last cell of notebook 02 fails (it downloads a ZIP on Colab only); all results are produced before it. |
+| The three tasks | run `notebooks/02_regression.ipynb` (about 1 min), `03_classification.ipynb` (about 10 min) and `04_clustering_pca.ipynb` (about 2 min). |
 
 ## Project layout
 
@@ -79,18 +91,15 @@ data/online_shoppers_intention.csv   raw data, never modified
 data/split_indices.csv               fixed split: row_id, split (train/test)
 src/config.py                        paths, seed, column lists, excluded columns (with reasons)
 src/preprocessing.py                 get_data, make_pipeline, make_cv, ...
-src/linear_regression_numpy.py       (Manel)
-src/pca_utils.py                     (Houssam)
+src/linear_regression_numpy.py       least-squares linear regression in NumPy (scikit-learn interface)
+src/pca_utils.py                     make_pca(): unfitted PCA keeping 95% of the variance
 notebooks/                           00 setup check, 01 EDA, 02-04 one per task
-02_regression.ipynb                  (root) Manel's earlier draft, superseded by notebooks/02_regression.ipynb
 tests/test_preprocessing.py          contract and pipeline tests
-docs/TEAM_GUIDE.md                   Colab and GitHub guide
 results/figures/                     fig01-fig09: EDA figures made by notebook 01;
-                                     confusion_matrix, roc_curve, ...: made by notebook 03 (Rania)
-results/*.csv                        classification tables made by notebook 03 (Rania)
+                                     confusion_matrix, roc_curve, ...: made by notebook 03
+results/*.csv                        classification tables made by notebook 03
 results/data_dictionary.md           meaning, type, role and range of every column
-results/validation_notes.md          split, CV, exclusions, duplicates, limits, open questions
-results/integration_report.md        Phase 4: status of each teammate's delivery and what to fix
+results/validation_notes.md          split, CV, exclusions, duplicates, limits
 ```
 
 ## The common contract (all three tasks)
@@ -107,7 +116,7 @@ results/integration_report.md        Phase 4: status of each teammate's delivery
 
 | Step | V1 (now) | V2 (if `src/feature_engineering.py` exists) |
 |---|---|---|
-| `features` | does nothing | adds Rania's `NEW_FEATURES` |
+| `features` | does nothing | adds the `NEW_FEATURES` of `src/feature_engineering.py` |
 | `prep` | `StandardScaler` on 8 numeric columns, `OneHotEncoder(handle_unknown="ignore")` on 6 categorical columns, `Weekend` unchanged: **71 columns** | same, the new columns are scaled too |
 | `pca` | nothing, or the PCA you pass | same |
 | `model` | a fresh copy (`clone`) of the model you pass | same |
@@ -129,7 +138,7 @@ X_train, X_test, y_reg_train, y_reg_test, y_clf_train, y_clf_test = get_data()
 print(X_train.shape, X_test.shape)   # (9764, 15) (2441, 15)
 ```
 
-### Manel: regression
+### Regression
 
 ```python
 from sklearn.linear_model import LinearRegression
@@ -141,34 +150,10 @@ scores = cross_validate(make_pipeline(LinearRegression()), X_train, y_reg_train,
 print("R2", scores["test_r2"].mean(), "MAE", -scores["test_mae"].mean(), "RMSE", -scores["test_rmse"].mean())
 ```
 
-Your numpy model can go in the same pipeline if it follows the scikit-learn interface:
-inherit from `BaseEstimator` and `RegressorMixin` (needed by `clone` and for `.score`), store the constructor
-arguments unchanged, and have `fit(X, y)` return `self`. The pipeline gives it a pandas DataFrame,
-so convert with `np.asarray`:
+The NumPy model in `src/linear_regression_numpy.py` follows the scikit-learn interface, so it can replace
+`LinearRegression()` in `make_pipeline(...)`.
 
-```python
-import numpy as np
-from sklearn.base import BaseEstimator, RegressorMixin
-
-class MyRegressor(BaseEstimator, RegressorMixin):
-    def __init__(self, alpha=0.0):
-        self.alpha = alpha                      # store arguments unchanged (clone needs it)
-
-    def fit(self, X, y):
-        X, y = np.asarray(X, dtype=float), np.asarray(y, dtype=float)
-        self.mean_ = y.mean()                   # placeholder: your numpy training goes here
-        return self                             # fit must return self
-
-    def predict(self, X):
-        return np.full(len(X), self.mean_)      # placeholder: your numpy prediction goes here
-
-scores = cross_validate(make_pipeline(MyRegressor()), X_train, y_reg_train,
-                        cv=make_cv("regression"), scoring=scoring)
-```
-(Interface skeleton only: the placeholder predicts the mean, so R2 is about 0. The real model is Manel's,
-in `src/linear_regression_numpy.py`.)
-
-### Rania: classification
+### Classification
 
 ```python
 from sklearn.linear_model import LogisticRegression
@@ -180,8 +165,8 @@ scores = cross_validate(make_pipeline(model), X_train, y_clf_train,
 print("F1", scores["test_f1"].mean(), "ROC-AUC", scores["test_roc_auc"].mean())
 ```
 
-**Feature engineering (V2).** Create `src/feature_engineering.py` with exactly this interface;
-`make_pipeline` then uses it automatically for the whole team:
+**Feature engineering (V2, not used in the delivered version).** If `src/feature_engineering.py` exists with exactly
+this interface, `make_pipeline` uses it automatically for every task:
 
 ```python
 NEW_FEATURES = ["pages_total"]          # names of the columns you add, all numeric
@@ -200,7 +185,7 @@ the error is shown: the pipeline never silently falls back to V1.
 Because `add_features` runs inside the pipeline, statistics it needs are recomputed on each fold;
 avoid features that use other rows (for example a mean over the whole dataset).
 
-### Houssam: clustering and PCA
+### Clustering and PCA
 
 ```python
 from sklearn.cluster import KMeans
@@ -217,8 +202,7 @@ print("components:", pipe.named_steps["pca"].n_components_, "silhouette:", silho
 # The targets are NOT used to build clusters, only to describe them afterwards:
 print(y_clf_train.groupby(labels).mean())       # purchase rate per cluster
 ```
-Your own PCA in `src/pca_utils.py` can replace `PCA(...)` in `pca=` if it has `fit(X)` returning `self`
-and `transform(X)`, and inherits from `BaseEstimator` and `TransformerMixin`.
+`make_pca()` from `src/pca_utils.py` returns the same PCA: `make_pipeline(model, pca=make_pca())`.
 
 ## Decisions log
 
@@ -230,7 +214,7 @@ and `transform(X)`, and inherits from `BaseEstimator` and `TransformerMixin`.
 | 2026-12-22 | No imputer | 0 missing values in the data. |
 | 2026-12-22 | `OneHotEncoder(handle_unknown="ignore")`, integer codes treated as categories | `TrafficType` 12 appears only in the test set; codes are labels, not quantities. |
 | 2026-12-22 | **V1**: the `features` step does nothing | `src/feature_engineering.py` not delivered yet. |
-| 2026-12-25 | **Final version is V1**; Rania's `src/feature_engineering.py` left out | It defines only a `SessionFeatures` class, not `add_features` / `NEW_FEATURES`, so every `make_pipeline` call failed. Tested in a scratch copy, her 4 features change F1 / R2 by less than one fold standard deviation (`results/validation_notes.md`, section 6). |
+| 2026-12-25 | **Final version is V1**; the delivered `src/feature_engineering.py` left out | It defined only a `SessionFeatures` class, not `add_features` / `NEW_FEATURES`, so every `make_pipeline` call failed. Tested separately in the contract format, its 4 features change F1 / R2 by less than one fold standard deviation (`results/validation_notes.md`, section 6). |
 | 2026-12-22 | Keep outliers and long durations; no log transform in the shared pipeline | Extremes are plausible visits; a transform is a modelling choice each task owner can test with CV. |
 | 2026-12-25 | `Administrative` kept as a regression feature (not re-tested without it: no time left) | `Administrative = 0` always gives `Administrative_Duration = 0`, so part of R2 is almost mechanical. Stated as a limit in `results/validation_notes.md`, section 5.1. |
 

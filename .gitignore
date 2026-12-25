@@ -3,7 +3,7 @@
 __pycache__/
 .pytest_cache/
 .ipynb_checkpoints/
-# Side effects of running notebooks/03_classification.ipynb (Rania) from the notebooks folder
+# Files written when notebooks/03_classification.ipynb is run from the notebooks folder
 notebooks/sample/
 notebooks/src/
 notebooks/classification_results.zip

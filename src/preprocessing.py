@@ -65,7 +65,7 @@ def get_data():
     split = pd.read_csv(config.SPLIT_CSV, index_col="row_id")["split"]
     # The saved split must describe exactly the cleaned rows; otherwise someone changed the data or the cleaning.
     if not split.index.sort_values().equals(df.index.sort_values()):
-        raise ValueError("split_indices.csv does not match the cleaned data. Do not recompute the split; ask Yacine.")
+        raise ValueError("split_indices.csv does not match the cleaned data. Do not recompute the split.")
 
     X = df.drop(columns=[col for col in config.EXCLUDED if col in df.columns])
     check_no_leakage(X)

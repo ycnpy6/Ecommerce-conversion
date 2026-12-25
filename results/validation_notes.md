@@ -111,7 +111,7 @@ Analytics averages computed over all visitors of each page, possibly including t
 | Version | Status |
 |---|---|
 | V1 | **Final delivered version.** The `features` step does nothing; 71 columns after encoding. Used by notebooks 01, 02 and 04. |
-| V2 | **Not integrated.** Rania's `src/feature_engineering.py` (PR #4) defines only a `SessionFeatures` class, not `NEW_FEATURES` / `add_features`, so `make_pipeline` raised an error for every notebook (3 of 16 tests failed). It was left out of the delivered version (decision of 2026-12-25, no time left for fixes). Contract checked at run time: same rows and index, original columns kept, exactly `NEW_FEATURES` added, numeric, no excluded column. A broken file raises an error; there is no silent fallback to V1. |
+| V2 | **Not integrated.** The delivered `src/feature_engineering.py` defined only a `SessionFeatures` class, not `NEW_FEATURES` / `add_features`, so `make_pipeline` raised an error for every notebook (3 of 16 tests failed). It was left out of the delivered version. Contract checked at run time: same rows and index, original columns kept, exactly `NEW_FEATURES` added, numeric, no excluded column. A broken file raises an error; there is no silent fallback to V1. |
 
 Her 4 features (`TotalPages`, `NonAdministrativeDuration`, `ProductPageRatio`, `ProductDurationRatio`) were tested
 in a scratch copy adapted to the contract, on the shared split (5-fold CV on the training set):

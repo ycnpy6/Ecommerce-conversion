@@ -133,7 +133,7 @@ def test_fake_add_features_with_one_new_column(monkeypatch, data):
 
 
 def test_real_feature_file_is_loaded(monkeypatch, tmp_path, data):
-    # Same as V2, but with a file written in a temporary folder (never in src/, which is Rania's).
+    # Same as V2, but with a file written in a temporary folder (never in src/).
     good = tmp_path / "feature_engineering.py"
     good.write_text(
         'NEW_FEATURES = ["pages_total"]\n'
