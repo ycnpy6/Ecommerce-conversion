@@ -1,0 +1,12 @@
+key,parameters
+Random Forest | PCA=False,"{""model__class_weight"": ""balanced"", ""model__max_depth"": 10}"
+SVM | PCA=True,"{""model__C"": 1, ""model__class_weight"": ""balanced""}"
+SVM | PCA=False,"{""model__C"": 1, ""model__class_weight"": ""balanced""}"
+Logistic Regression | PCA=False,"{""model__C"": 0.1, ""model__class_weight"": ""balanced""}"
+Logistic Regression | PCA=True,"{""model__C"": 1, ""model__class_weight"": ""balanced""}"
+Random Forest | PCA=True,"{""model__class_weight"": ""balanced"", ""model__max_depth"": 10}"
+Decision Tree | PCA=False,"{""model__class_weight"": ""balanced"", ""model__max_depth"": 5}"
+Decision Tree | PCA=True,"{""model__class_weight"": ""balanced"", ""model__max_depth"": 5}"
+KNN | PCA=False,"{""model__n_neighbors"": 5, ""model__weights"": ""distance""}"
+KNN | PCA=True,"{""model__n_neighbors"": 5, ""model__weights"": ""distance""}"
+Dummy | PCA=False,{}
