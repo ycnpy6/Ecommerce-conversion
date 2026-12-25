@@ -13,6 +13,23 @@ preprocessing pipeline for three tasks:
 **Teammates: start with [docs/TEAM_GUIDE.md](docs/TEAM_GUIDE.md)** (Colab setup, branches, how to commit),
 then read [Usage](#usage-cross-validate-a-model-in-5-minutes) below.
 
+## Final results (delivered version, V1)
+
+All numbers come from the committed notebook outputs. Model choices were made with 5-fold cross-validation on the
+training set; the test set was used once at the end. Full status and known issues: `results/integration_report.md`.
+
+| Task | Notebook | Selected model | Cross-validation (train) | Test set |
+|---|---|---|---|---|
+| Regression (`Administrative_Duration`, s) | 02, Manel | NumPy least squares + PCA 95% | RMSE 137.7 +/- 13.0, MAE 61.6, R2 0.409 (dummy mean RMSE 179.2) | RMSE 131.4, MAE 58.4, R2 0.397 (dummy RMSE 169.2) |
+| Classification (`Revenue`) | 03, Rania | Random Forest, balanced, depth 10, no PCA | F1 0.422, ROC-AUC 0.776 (dummy F1 0) | F1 0.409, recall 0.657, precision 0.297, ROC-AUC 0.753 * |
+| Clustering | 04, Houssam | K-Means, k = 3, on PCA (27 components, 95.0% of variance) | silhouette 0.331 +/- 0.007, stability ARI 0.918 | not evaluated on the test set |
+
+\* Notebook 03 uses **its own split** of the raw data (duplicates kept), not `data/split_indices.csv`, so its test
+rows differ from the other tasks; its outputs were produced with scikit-learn 1.6.1 (with the pinned 1.10.0: test
+F1 0.395). Clustering groups have purchase rates of 0.5%, 28.7% and 15.3% (NMI with `Revenue` 0.033).
+Manel's NumPy regression gives the same predictions as scikit-learn's `LinearRegression` (largest gap 1.4e-12);
+523 of 2,441 test predictions are negative (reported, not clipped).
+
 ## Setup
 
 ### Google Colab (recommended for the team)
@@ -53,6 +70,7 @@ All paths are relative to the project root (`src/config.py`), so the code runs u
 | A notebook from top to bottom | `jupyter nbconvert --to notebook --execute notebooks/<name>.ipynb --output-dir <folder>` |
 | Check the environment | run `notebooks/00_colab_setup_check.ipynb` |
 | Audit, EDA and pipeline demo | run `notebooks/01_preprocessing_eda.ipynb` (about 1 minute; writes `results/figures/*.png` and `results/data_dictionary.md`) |
+| The three tasks | run `notebooks/02_regression.ipynb` (about 1 min), `03_classification.ipynb` (about 10 min) and `04_clustering_pca.ipynb` (about 2 min). On a local machine the last cell of notebook 02 fails (it downloads a ZIP on Colab only); all results are produced before it. |
 
 ## Project layout
 
@@ -61,13 +79,15 @@ data/online_shoppers_intention.csv   raw data, never modified
 data/split_indices.csv               fixed split: row_id, split (train/test)
 src/config.py                        paths, seed, column lists, excluded columns (with reasons)
 src/preprocessing.py                 get_data, make_pipeline, make_cv, ...
-src/feature_engineering.py           (Rania, optional V2) add_features + NEW_FEATURES
 src/linear_regression_numpy.py       (Manel)
 src/pca_utils.py                     (Houssam)
 notebooks/                           00 setup check, 01 EDA, 02-04 one per task
+02_regression.ipynb                  (root) Manel's earlier draft, superseded by notebooks/02_regression.ipynb
 tests/test_preprocessing.py          contract and pipeline tests
 docs/TEAM_GUIDE.md                   Colab and GitHub guide
-results/figures/                     9 EDA figures (PNG, 200 dpi), made by notebook 01
+results/figures/                     fig01-fig09: EDA figures made by notebook 01;
+                                     confusion_matrix, roc_curve, ...: made by notebook 03 (Rania)
+results/*.csv                        classification tables made by notebook 03 (Rania)
 results/data_dictionary.md           meaning, type, role and range of every column
 results/validation_notes.md          split, CV, exclusions, duplicates, limits, open questions
 results/integration_report.md        Phase 4: status of each teammate's delivery and what to fix
@@ -210,9 +230,9 @@ and `transform(X)`, and inherits from `BaseEstimator` and `TransformerMixin`.
 | 2026-12-22 | No imputer | 0 missing values in the data. |
 | 2026-12-22 | `OneHotEncoder(handle_unknown="ignore")`, integer codes treated as categories | `TrafficType` 12 appears only in the test set; codes are labels, not quantities. |
 | 2026-12-22 | **V1**: the `features` step does nothing | `src/feature_engineering.py` not delivered yet. |
-| (Phase 4) | **V2**: Rania's `add_features` used by every pipeline | To be filled when integrated; status in `results/integration_report.md`. |
+| 2026-12-25 | **Final version is V1**; Rania's `src/feature_engineering.py` left out | It defines only a `SessionFeatures` class, not `add_features` / `NEW_FEATURES`, so every `make_pipeline` call failed. Tested in a scratch copy, her 4 features change F1 / R2 by less than one fold standard deviation (`results/validation_notes.md`, section 6). |
 | 2026-12-22 | Keep outliers and long durations; no log transform in the shared pipeline | Extremes are plausible visits; a transform is a modelling choice each task owner can test with CV. |
-| open | Keep `Administrative` as a regression feature? | `Administrative = 0` always gives `Administrative_Duration = 0`; the group must confirm. See `results/validation_notes.md`. |
+| 2026-12-25 | `Administrative` kept as a regression feature (not re-tested without it: no time left) | `Administrative = 0` always gives `Administrative_Duration = 0`, so part of R2 is almost mechanical. Stated as a limit in `results/validation_notes.md`, section 5.1. |
 
 ### Reference cross-validation results (train only, V1, 5 folds)
 

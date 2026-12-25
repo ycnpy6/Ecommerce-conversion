@@ -2,7 +2,7 @@
 
 How the data is split and validated, what is excluded and why, and the known limits.
 All numbers come from `notebooks/01_preprocessing_eda.ipynb` and `tests/test_preprocessing.py`
-(versions in `requirements.txt`). Owner: Yacine. Last updated: 2026-12-22.
+(versions in `requirements.txt`). Owner: Yacine. Last updated: 2026-12-25.
 
 ## 1. Train/test split
 
@@ -70,7 +70,7 @@ if one of them is in `X`. Features computed from them are forbidden too (V2 `add
 
 ## 5. Limits and open questions
 
-### 5.1 `Administrative` almost determines the regression target (group decision needed)
+### 5.1 `Administrative` almost determines the regression target
 On the training set, **`Administrative = 0` always means `Administrative_Duration = 0`** (4,516 visits,
 46% of the training set), while only 2.1% of visits with at least one administrative page have 0 s.
 The Spearman correlation between the two is **0.94**, and the median duration grows steadily with the
@@ -78,8 +78,9 @@ number of pages (Figure 7). So this column strongly helps the regression, almost
 duration is accumulated page by page.
 
 Keeping it is legitimate only if the number of administrative pages is known at the moment of prediction.
-**The group must confirm keeping it** (and Manel should report the regression score with and without it,
-using cross-validation on the training set, so the reader sees how much of R2 it explains).
+**Delivered version: it is kept** (no further changes were possible before the deadline). The regression was not re-run without it, so the
+reported R2 (about 0.41) includes this almost mechanical part; readers should not interpret it as the predictability
+of administrative time from behaviour alone.
 
 ### 5.2 No visitor ID: repeated visitors cannot be detected
 The data has no visitor or session identifier and no date. 85.5% of training visits are from returning
@@ -109,8 +110,19 @@ Analytics averages computed over all visitors of each page, possibly including t
 
 | Version | Status |
 |---|---|
-| V1 | Current. The `features` step does nothing; 71 columns after encoding. |
-| V2 | Pending Rania's `src/feature_engineering.py`. Contract checked at run time: same rows and index, original columns kept, exactly `NEW_FEATURES` added, numeric, no excluded column. A broken file raises an error; there is no silent fallback to V1. |
+| V1 | **Final delivered version.** The `features` step does nothing; 71 columns after encoding. Used by notebooks 01, 02 and 04. |
+| V2 | **Not integrated.** Rania's `src/feature_engineering.py` (PR #4) defines only a `SessionFeatures` class, not `NEW_FEATURES` / `add_features`, so `make_pipeline` raised an error for every notebook (3 of 16 tests failed). It was left out of the delivered version (decision of 2026-12-25, no time left for fixes). Contract checked at run time: same rows and index, original columns kept, exactly `NEW_FEATURES` added, numeric, no excluded column. A broken file raises an error; there is no silent fallback to V1. |
+
+Her 4 features (`TotalPages`, `NonAdministrativeDuration`, `ProductPageRatio`, `ProductDurationRatio`) were tested
+in a scratch copy adapted to the contract, on the shared split (5-fold CV on the training set):
+
+| Model | V1 | V2 |
+|---|---|---|
+| LogisticRegression (balanced) | F1 0.387 +/- 0.004, ROC-AUC 0.744 | F1 0.388 +/- 0.005, ROC-AUC 0.744 |
+| RandomForest (100 trees, depth 10, balanced) | F1 0.409 +/- 0.013, ROC-AUC 0.771 | F1 0.417 +/- 0.013, ROC-AUC 0.772 |
+| LinearRegression (regression) | R2 0.4058 | R2 0.4063 |
+
+The gain is within about one fold standard deviation, so freezing on V1 costs little.
 
 ## 7. Automated checks
 
